@@ -1,8 +1,11 @@
 package com.inspirecamp7.MySpringBoot4LabProject.controller;
 
+import com.inspirecamp7.MySpringBoot4LabProject.controller.dto.BookDTO;
 import com.inspirecamp7.MySpringBoot4LabProject.entity.Book;
 import com.inspirecamp7.MySpringBoot4LabProject.exception.BusinessException;
 import com.inspirecamp7.MySpringBoot4LabProject.repository.BookRepository;
+import com.inspirecamp7.MySpringBoot4LabProject.service.BookService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,55 +19,59 @@ import java.util.Optional;
 @RequestMapping("/api/books")
 public class BookRestController {
 
-    private final BookRepository bookRepository;
+    private final BookService bookService;
 
     @PostMapping()
-    public Book create(@RequestBody Book book) {
+    public ResponseEntity<BookDTO.BookResponse> createBook(@Valid @RequestBody BookDTO.BookCreateRequest request) {
 
-        return bookRepository.save(book);
+        BookDTO.BookResponse createBook = bookService.createBook(request);
+
+        return new ResponseEntity<>(createBook, HttpStatus.CREATED);
     }
 
     @GetMapping()
-    public List<Book> getBooks() {
+    public ResponseEntity<List<BookDTO.BookResponse>> getBooks() {
+        List<BookDTO.BookResponse> allBooks = bookService.getAllBooks();
 
-        return bookRepository.findAll();
+        return ResponseEntity.ok(allBooks);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Book> getBookById(@PathVariable Long id) {
+    public ResponseEntity<BookDTO.BookResponse> getBookById(@PathVariable Long id) {
 
-        Optional<Book> findBook = bookRepository.findById(id);
+        BookDTO.BookResponse findBook = bookService.getBookById(id);
 
-        return findBook
-                .map(book -> ResponseEntity.ok(book))
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(findBook);
     }
 
     @GetMapping("/isbn/{isbn}")
-    public Book getBookByIsbn(@PathVariable String isbn) {
-        Optional<Book> OptionalBook = bookRepository.findByIsbn(isbn);
+    public ResponseEntity<BookDTO.BookResponse> getBookByIsbn(@PathVariable String isbn) {
+        BookDTO.BookResponse findBook = bookService.getBookByIsbn(isbn);
 
-        Book book = OptionalBook.orElseThrow(() -> new BusinessException("Book Not Found", HttpStatus.NOT_FOUND));
+        return ResponseEntity.ok(findBook);
+    }
 
-        return book;
+    @GetMapping("/author/{author}")
+    public ResponseEntity<List<BookDTO.BookResponse>> getBooksByAuthor(@PathVariable String author) {
+
+        List<BookDTO.BookResponse> books = bookService.getBooksByAuthor(author);
+
+        return ResponseEntity.ok(books);
     }
 
     @PutMapping("/{id}")
-    public Book updateBook(@PathVariable Long id, @RequestBody Book newBook) {
-        Book book = bookRepository.findById(id).orElseThrow(() -> new BusinessException("Book Not Found", HttpStatus.NOT_FOUND));
+    public ResponseEntity<BookDTO.BookResponse> updateBook(@PathVariable Long id, @Valid @RequestBody BookDTO.BookUpdateRequest request) {
 
-        book.setTitle(newBook.getTitle());
-        book.setIsbn(newBook.getIsbn());
+        BookDTO.BookResponse updatedBook = bookService.updateBook(id, request);
 
-        return bookRepository.save(book);
+        return ResponseEntity.ok(updatedBook);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteBook(@PathVariable Long id) {
-        Book book = bookRepository.findById(id).orElseThrow(() -> new BusinessException("Book Not Found", HttpStatus.NOT_FOUND));
+    public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
 
-        bookRepository.delete(book);
+        bookService.deleteBook(id);
 
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }
