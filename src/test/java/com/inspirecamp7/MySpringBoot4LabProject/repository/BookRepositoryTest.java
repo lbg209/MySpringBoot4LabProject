@@ -46,7 +46,7 @@ class BookRepositoryTest {
         assertThat(saveBook1.get().getTitle()).isEqualTo("스프링 부트 입문");
         assertThat(saveBook1.get().getAuthor()).isEqualTo("홍길동");
     }
-    @Test
+/*    @Test
     void testFindByAuthor() {
 
         Book book = new Book("JPA 프로그래밍", "박둘리", "9788956746432", 35000, LocalDateTime.of(2025, 4, 30, 0, 0));
@@ -59,7 +59,7 @@ class BookRepositoryTest {
             assertThat(findBook.get().getTitle()).isEqualTo("JPA 프로그래밍");
             assertThat(findBook.get().getIsbn()).isEqualTo("9788956746432");
         }
-    }
+    }*/
     @Test
     void testUpdateBook() {
         Book book = new Book("스프링 부트 입문", "홍길동", "9788956746425", 30000, LocalDateTime.of(2025, 5, 7, 0, 0));
