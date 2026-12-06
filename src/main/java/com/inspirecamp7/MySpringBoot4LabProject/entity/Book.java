@@ -30,6 +30,9 @@ public class Book {
     @CreationTimestamp
     LocalDateTime createdAt = LocalDateTime.now();
 
+    @OneToOne(fetch = FetchType.LAZY, mappedBy = "book", cascade = CascadeType.ALL)
+    BookDetail bookDetail;
+
     public Book(String title, String author, String isbn, int price,  LocalDateTime createdAt) {
         this.title = title;
         this.author = author;

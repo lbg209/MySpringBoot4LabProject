@@ -1,0 +1,25 @@
+package com.inspirecamp7.MySpringBoot4LabProject.repository;
+
+import com.inspirecamp7.MySpringBoot4LabProject.entity.BookDetail;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface BookDetailRepository extends JpaRepository<BookDetail, Long> {
+
+
+    // 특정 책의 ID로 상세 정보 조회
+    Optional<BookDetail> findByBookId(Long bookId);
+
+    // 상세 정보와 연결된 Book을 함께 조회
+    @Query("SELECT bd FROM BookDetail bd JOIN FETCH bd.book WHERE bd.id = :id")
+    Optional<BookDetail> findByIdWithBook(@Param("id") Long id);
+
+    // 특정 출판사의 책 상세 정보 조회
+    List<BookDetail> findByPublisher(String publisher);
+}
